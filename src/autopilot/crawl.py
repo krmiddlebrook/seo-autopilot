@@ -16,7 +16,6 @@ from typing import Any
 from urllib.parse import urljoin, urlparse
 
 import httpx
-import trafilatura
 from lxml import etree, html as lxml_html
 
 SKIP_PATTERNS = re.compile(
@@ -103,6 +102,8 @@ def discover_sitemaps(client: httpx.Client, site_url: str) -> list[str]:
 
 
 def extract_page(url: str, html_text: str, money_pages: tuple[str, ...] | list[str] = ()) -> dict[str, Any]:
+    import trafilatura
+
     doc = lxml_html.fromstring(html_text) if html_text.strip() else None
     title = h1 = description = ""
     if doc is not None:

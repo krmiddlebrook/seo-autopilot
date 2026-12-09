@@ -13,7 +13,7 @@ import httpx
 
 from . import drift, health, indexnow
 from .audit import daily_audit
-from .brand import BRAND_KEY, build_brand_dna, load_brand
+from .brand import BRAND_KEY, BrandSources, SourceReview, generate_brand_dna, load_brand
 from .config import Config
 from .crawl import crawl_site
 from .facts import Grounding, plan_facts
@@ -198,13 +198,26 @@ def fix_fact_issue(cfg: Config, db: DB, client: httpx.Client, issue_id: int, llm
                             f"sentence: edit it there, then run `autopilot facts resolve {issue_id}`")
 
 
-def onboard(cfg: Config, db: DB, client: httpx.Client, llm: LLM, log: Log = print, recrawl: bool = False) -> dict[str, Any]:
+def onboarding_sources(cfg: Config, db: DB, client: httpx.Client, log: Log = print,
+                       recrawl: bool = False) -> BrandSources:
     if recrawl or not db.pages():
         crawl(cfg, db, client, log)
-    dna = build_brand_dna(llm, cfg.site.url, db.pages())
-    db.set(BRAND_KEY, dna)
+    return BrandSources(db, cfg.site.url)
+
+
+def save_brand_draft(cfg: Config, sources: BrandSources, chosen: list[dict[str, Any]], llm: LLM,
+                     log: Log = print) -> dict[str, Any]:
+    dna = generate_brand_dna(llm, cfg.site.url, chosen)
+    dna["business_name"] = cfg.site.business_name(dna.get("business_name"))
+    sources.save_if_current(BRAND_KEY, dna)
     log(f"Brand DNA saved for {dna.get('business_name') or cfg.site.url} ({len(dna.get('themes', []))} themes)")
     return dna
+
+
+def onboard(cfg: Config, db: DB, client: httpx.Client, llm: LLM, log: Log = print, recrawl: bool = False,
+            review: SourceReview | None = None) -> dict[str, Any]:
+    sources = onboarding_sources(cfg, db, client, log, recrawl)
+    return save_brand_draft(cfg, sources, sources.confirm(review), llm, log)
 
 
 # -- writing -------------------------------------------------------------

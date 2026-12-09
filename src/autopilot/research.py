@@ -9,7 +9,6 @@ from typing import Any
 from urllib.parse import urlparse
 
 import httpx
-import trafilatura
 
 from .dataforseo import organic_search
 from .config import Config, SearchConfig, secret
@@ -158,6 +157,8 @@ def recurring_terms(texts: list[str], keyword: str, limit: int = 20) -> list[str
 
 
 def research(cfg: Config, client: httpx.Client, keyword: str) -> Research:
+    import trafilatura
+
     own_host = urlparse(cfg.site.url).netloc.removeprefix("www.")
     serp = search(client, cfg.search, keyword, cfg.site.language, cfg.site.country)
     picked = []
