@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import os
 import shlex
@@ -12,10 +13,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
-from xml.sax.saxutils import escape
 
 from . import audit, drift, health, indexnow, pipeline
-from .brand import BRAND_KEY
+from .brand import BRAND_KEY, BrandSources, describe_page
 from .config import CONFIG_TEMPLATE, Config, load_config
 from .db import DB, now
 from .http import make_client
@@ -97,22 +97,145 @@ def table(rows: list[dict[str, Any]], cols: list[str]) -> None:
 
 # -- commands ------------------------------------------------------------
 
+def site_address(value: str) -> str:
+    value = value.strip()
+    if "://" not in value:
+        value = "https://" + value
+    parsed = urlparse(value)
+    if (parsed.scheme not in ("https", "http") or not parsed.hostname or parsed.username is not None
+            or any(ch.isspace() or ch in ('"', chr(92)) or ord(ch) < 32 for ch in value)):
+        raise ValueError("Enter a website address such as https://example.com.")
+    return value.rstrip("/")
+
+
+def write_site_config(path: Path, url: str, business: str = "", *, replace: bool = False) -> None:
+    host = urlparse(url).netloc.removeprefix("www.")
+    # TOML basic strings share JSON's quote, backslash and control-character escapes.
+    name = json.dumps(business or "", ensure_ascii=False)[1:-1].replace("\x7f", "\\u007f")
+    with path.open("w" if replace else "x", encoding="utf-8") as stream:
+        stream.write(CONFIG_TEMPLATE.format(url=url, name=name, host=host))
+    env_example = path.parent / ".env.example"
+    if not env_example.exists():
+        env_example.write_text(ENV_EXAMPLE, encoding="utf-8")
+
+
+def terminal() -> bool:
+    return sys.stdin.isatty() and sys.stdout.isatty()
+
+
+def cmd_start(args: argparse.Namespace) -> None:
+    from . import first_session
+    from .health import norm
+
+    path = Path(args.config)
+    url = getattr(args, "url", None)
+    if not path.exists():
+        if not url and terminal():
+            url = first_session.prompt("What is your website address? ")
+            if url is None:
+                return
+        if not url:
+            raise ValueError("Enter your website with `autopilot start --url https://example.com`.")
+        write_site_config(path, site_address(url))
+    ctx = Ctx(args)
+    try:
+        if url and norm(site_address(url)) != norm(ctx.cfg.site.url):
+            raise ValueError(f"This folder is set up for {ctx.cfg.site.url}. Start the other site in its own folder.")
+        first_session.run(ctx, args, terminal())
+    finally:
+        ctx.client.close()
+        ctx.db.close()
+
+
 def cmd_init(args: argparse.Namespace) -> None:
     path = Path(args.config)
     if path.exists() and not args.force:
         sys.exit(f"{path} already exists (use --force to overwrite)")
-    url = args.url.rstrip("/")
-    host = urlparse(url).netloc.removeprefix("www.")
-    path.write_text(CONFIG_TEMPLATE.format(url=url, name=args.name or host, host=host))
-    env_example = path.parent / ".env.example"
-    if not env_example.exists():
-        env_example.write_text(ENV_EXAMPLE)
-    print(f"Wrote {path} and {env_example}. Next: edit the config, then run `autopilot onboard`.")
+    write_site_config(path, site_address(args.url), args.name, replace=args.force)
+    if terminal():
+        cmd_start(args)
+    else:
+        print(f"Wrote {path}. Run `autopilot start` to choose your goal and get a first action. "
+              "For Brand DNA sources, use `autopilot onboard --preview`.")
+
+
+def show_brand_sources(sources: list[dict[str, str]], excluded: list[dict[str, str]]) -> None:
+    print("Do these pages still describe what you offer?")
+    print(f"Brand DNA will use {len(sources)} page(s). Exclude retired offerings or outdated descriptions.")
+    for start, status, rows in ((1, "use", sources), (len(sources) + 1, "excluded", excluded)):
+        for number, page in enumerate(rows, start):
+            print(f"{number}. [{status}] {page['url']}")
+            if page["title"]:
+                print(f"   {page['title']}")
+            if page["excerpt"]:
+                print(f"   {page['excerpt']}")
+
+
+def review_brand_sources(sources: list[dict[str, str]], excluded: list[dict[str, str]]) -> str | None:
+    show_brand_sources(sources, excluded)
+    urls = [p["url"] for p in sources + excluded]
+    finish = "generate Brand DNA" if sources else "save exclusions and stop"
+    while True:
+        try:
+            choice = input(f"Enter a number to exclude or restore, 'done' to {finish}, or 'cancel': ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            raise RuntimeError("Brand DNA review cancelled.") from None
+        if choice == "done":
+            return None
+        if choice == "cancel":
+            raise RuntimeError("Brand DNA review cancelled.")
+        if choice in map(str, range(1, len(urls) + 1)):
+            return urls[int(choice) - 1]
+        print("Choose a listed number, 'done', or 'cancel'.")
+
+
+def preview_brand_sources(sources: BrandSources, args: argparse.Namespace) -> None:
+    sources.change(args.exclude, args.restore)
+    sources.save_choices()
+    chosen = sources.selected()
+    review_id = sources.review_id(chosen)
+    command = ["autopilot"]
+    if args.config != "autopilot.toml":
+        command.extend(["--config", args.config])
+    if args.fake:
+        command.append("--fake")
+    command.append("onboard")
+    approve = [*command, "--approve", review_id] if chosen else None
+    base = shlex.join(command)
+    if approve:
+        next_step = f"After the owner confirms, run `{shlex.join(approve)}`."
+    elif sources.excluded:
+        next_step = f"Restore a listed page with `{base} --preview --restore URL`."
+    else:
+        next_step = f"Check the site URL and rerun `{base} --preview --recrawl` after adding usable page text."
+    included = [describe_page(p) for p in chosen]
+    excluded = sources.excluded_pages()
+    if args.json:
+        print(json.dumps({"site": sources.site_url, "review_id": review_id, "sources": included,
+                          "excluded": excluded, "approve_argv": approve, "next_step": next_step},
+                         ensure_ascii=False, indent=2))
+    else:
+        show_brand_sources(included, excluded)
+        print(f"To change the list, run `{base} --preview --exclude URL` or use --restore URL.")
+        print(next_step)
 
 
 def cmd_onboard(args: argparse.Namespace) -> None:
+    if (args.exclude or args.restore or args.json) and not args.preview:
+        raise ValueError("Use --preview with --exclude, --restore, or --json.")
+    if terminal() and args.approve is None and not (args.preview or args.unattended or args.review or args.recrawl):
+        cmd_start(args)
+        return
     c = Ctx(args)
-    dna = pipeline.onboard(c.cfg, c.db, c.client, c.llm, recrawl=args.recrawl)
+    log = (lambda msg: print(msg, file=sys.stderr)) if args.json else print
+    sources = pipeline.onboarding_sources(c.cfg, c.db, c.client, log, args.recrawl)
+    if args.preview:
+        preview_brand_sources(sources, args)
+        return
+    first_brand_review = terminal() and not args.unattended and args.approve is None and not c.db.get(BRAND_KEY)
+    review = review_brand_sources if args.review or first_brand_review else None
+    chosen = sources.confirm(review, args.approve)
+    dna = pipeline.save_brand_draft(c.cfg, sources, chosen, c.llm)
     print(json.dumps(dna, indent=2, ensure_ascii=False))
     added = refresh_topics(c.cfg, c.db, c.client, dna)
     print(f"Queued {added} topics. Review them with `autopilot topics list`.")
@@ -485,6 +608,8 @@ def schedule_path() -> str:
 
 
 def cmd_schedule(args: argparse.Namespace) -> None:
+    from xml.sax.saxutils import escape
+
     cfg_path = Path(args.config).resolve()
     root = cfg_path.parent
     exe = shutil.which("autopilot") or f"{sys.executable} -m autopilot.cli"
@@ -623,7 +748,17 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="autopilot", description="Local SEO blog autopilot")
     p.add_argument("--config", default="autopilot.toml")
     p.add_argument("--fake", action="store_true", help="use the built-in fake LLM (no model needed)")
-    sub = p.add_subparsers(dest="cmd", required=True)
+    p.set_defaults(fn=cmd_start)
+    sub = p.add_subparsers(dest="cmd")
+
+    s = sub.add_parser("start", help="choose your business goal and get one first action (default)")
+    s.add_argument("--url", help="business website for a new site folder")
+    s.add_argument("--goal", help="set the primary business outcome")
+    s.add_argument("--show", action="store_true", help="open the current evidence and draft without crawling")
+    support = s.add_mutually_exclusive_group()
+    support.add_argument("--support", action="append", help="supporting outcome, most important first (up to three)")
+    support.add_argument("--clear-support", dest="support", action="store_const", const=[])
+    s.set_defaults(fn=cmd_start)
 
     s = sub.add_parser("init", help="write autopilot.toml")
     s.add_argument("--url", required=True)
@@ -633,6 +768,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("onboard", help="crawl the site, build Brand DNA, fill the topic queue")
     s.add_argument("--recrawl", action="store_true")
+    mode = s.add_mutually_exclusive_group()
+    mode.add_argument("--review", action="store_true", help="review pages interactively before generating Brand DNA")
+    mode.add_argument("--preview", action="store_true", help="list sources and exit before generation (for agents)")
+    mode.add_argument("--approve", metavar="REVIEW_ID", help="generate using the exact preview the owner approved")
+    mode.add_argument("--unattended", action="store_true", help="generate without prompting, including on first terminal use")
+    s.add_argument("--exclude", metavar="URL", action="append", default=[], help="with --preview, exclude a page (repeatable)")
+    s.add_argument("--restore", metavar="URL", action="append", default=[], help="with --preview, restore a page (repeatable)")
+    s.add_argument("--json", action="store_true", help="emit a machine-readable --preview")
     s.set_defaults(fn=cmd_onboard)
 
     sub.add_parser("crawl", help="re-crawl the site (refreshes the internal link index)").set_defaults(fn=cmd_crawl)
@@ -731,6 +874,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> None:
     args = build_parser().parse_args(argv)
+    if args.fn in (cmd_start, cmd_init, cmd_onboard, cmd_crawl, cmd_health, cmd_audits):
+        for stream in (sys.stdout, sys.stderr):
+            if isinstance(stream, io.TextIOWrapper):
+                if stream.isatty():
+                    stream.reconfigure(errors="backslashreplace")
+                else:
+                    stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     try:
         args.fn(args)
     except (FileNotFoundError, RuntimeError, ValueError) as exc:

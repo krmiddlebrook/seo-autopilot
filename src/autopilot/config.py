@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import locale
 import os
 import tomllib
 from dataclasses import dataclass, field, fields, is_dataclass
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 
 @dataclass
@@ -20,6 +22,10 @@ class SiteConfig:
     max_pages: int = 300
     seed_urls: list[str] = field(default_factory=list)  # extra crawl starting points when there is no sitemap
     money_pages: list[str] = field(default_factory=list)  # path regexes for product/CTA pages, e.g. "^/demo"
+
+    def business_name(self, inferred: str | None) -> str:
+        return self.name or inferred or urlparse(self.url).netloc.removeprefix("www.") or self.url
+
 
 
 @dataclass
@@ -271,11 +277,19 @@ def _build(cls: type, data: dict[str, Any]) -> Any:
     return cls(**kwargs)
 
 
+def read_site_text(path: Path) -> str:
+    """New site files are UTF-8. Older releases wrote with the machine's locale."""
+    try:
+        return path.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError:
+        return path.read_text(encoding=locale.getencoding())
+
+
 def load_config(path: str | Path = "autopilot.toml") -> Config:
     path = Path(path).expanduser().resolve()
     if not path.exists():
         raise FileNotFoundError(f"No config at {path}. Run `autopilot init --url https://yoursite.com` first.")
-    data = tomllib.loads(path.read_text())
+    data = tomllib.loads(read_site_text(path))
     cfg = _build(Config, data)
     cfg.root = path.parent
     load_dotenv(cfg.root / ".env")
@@ -290,7 +304,7 @@ def load_dotenv(path: Path) -> None:
     """Minimal .env loader: KEY=VALUE lines, existing env vars win."""
     if not path.exists():
         return
-    for line in path.read_text().splitlines():
+    for line in read_site_text(path).splitlines():
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
@@ -317,7 +331,7 @@ CONFIG_TEMPLATE = """\
 
 [site]
 url = "{url}"
-name = "{name}"
+name = "{name}"  # leave empty to infer the business name during onboarding
 language = "en"
 country = "us"
 image_style = "photo"     # clean | photo | watercolor | 3d | vintage | abstract

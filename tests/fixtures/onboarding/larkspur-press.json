@@ -1,0 +1,66 @@
+[
+  {
+    "url": "https://www.larkspurpress.example/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html; charset=utf-8"
+    },
+    "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Larkspur Letterpress | Providence print studio</title><meta name=\"description\" content=\"Wedding stationery and hands-on letterpress classes in a Providence, Rhode Island print shop.\"><link rel=\"canonical\" href=\"https://www.larkspurpress.example/\"><style>body{margin:0 auto;max-width:60rem;font:18px/1.6 Georgia,serif;color:#253328}header,footer{padding:1rem 0}nav a,footer a{margin-right:1rem}a{color:#214b42}.button,button{display:inline-block;padding:.4rem .9rem;background:#214b42;color:white}label{display:block;margin:.8rem 0}section{padding:1rem 0}</style></head><body><header><a href=\"/\">Larkspur Letterpress</a><nav aria-label=\"Main\"><a href=\"/wedding-invitations\">Wedding invitations</a> <a href=\"/workshops\">Workshops</a> <a href=\"/contact\">Contact</a> <a class=\"button\" href=\"/workshops\">Book a workshop</a></nav></header><main><h1>Ink on paper in Providence</h1><p>On weekdays we print wedding invitations on our two platen presses. On Saturdays we clear a worktable for people learning to print.</p><section><h2>Custom wedding stationery</h2><p>See finished suites, compare paper and plan your mailing.</p><a href=\"/wedding-invitations\">Explore wedding invitations</a></section><section><h2>Print your first edition</h2><p>Join a Saturday at the press. Public classes welcome individual beginners and include materials.</p><a href=\"/workshops\">See workshop dates</a></section></main><footer><p>Larkspur Letterpress · 18 Alder Lane, Providence, Rhode Island</p><a href=\"/suite-planner\">Wedding suite planner</a> <a href=\"/contact\">Studio desk</a></footer></body></html>"
+  },
+  {
+    "url": "https://www.larkspurpress.example/wedding-invitations",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html; charset=utf-8"
+    },
+    "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Custom Letterpress Wedding Invitations in Providence | Larkspur Letterpress</title><meta name=\"description\" content=\"Plan a custom letterpress wedding invitation suite, including paper, reply cards, envelopes, quantities and a production estimate.\"><link rel=\"canonical\" href=\"https://www.larkspurpress.example/wedding-invitations\"><style>body{margin:0 auto;max-width:60rem;font:18px/1.6 Georgia,serif;color:#253328}header,footer{padding:1rem 0}nav a,footer a{margin-right:1rem}a{color:#214b42}.button,button{display:inline-block;padding:.4rem .9rem;background:#214b42;color:white}label{display:block;margin:.8rem 0}section{padding:1rem 0}</style></head><body><header><a href=\"/\">Larkspur Letterpress</a><nav aria-label=\"Main\"><a href=\"/wedding-invitations\">Wedding invitations</a> <a href=\"/workshops\">Workshops</a> <a href=\"/contact\">Contact</a> <a class=\"button\" href=\"/workshops\">Book a workshop</a></nav></header><main><h1>Custom letterpress wedding invitations</h1><p>Choose cotton paper, ink and an impression you can feel. We design and print the invitation, reply card and envelopes together.</p><p>One hundred invitation suites start at $1,100. Please allow eight to twelve weeks before your mailing date.</p><section><h2>Get a quote for your wedding</h2><p>Tell us your mailing date, guest count and the pieces you have in mind. We’ll reply with a ballpark price and a print window.</p><a class=\"button\" href=\"/contact\">Request a wedding quote</a></section><section><h2>Paper and ink</h2><p>Our standard suite uses 110 lb warm white stock. A second ink and envelope liners are available.</p></section></main><footer><p>Larkspur Letterpress · 18 Alder Lane, Providence, Rhode Island</p><a href=\"/suite-planner\">Wedding suite planner</a> <a href=\"/contact\">Studio desk</a></footer></body></html>"
+  },
+  {
+    "url": "https://www.larkspurpress.example/workshops",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html; charset=utf-8"
+    },
+    "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Beginner Letterpress Workshops in Providence | Larkspur Letterpress</title><meta name=\"description\" content=\"Reserve an individual seat in a beginner letterpress workshop in Providence. Dates, prices and materials are listed.\"><link rel=\"canonical\" href=\"https://www.larkspurpress.example/workshops\"><style>body{margin:0 auto;max-width:60rem;font:18px/1.6 Georgia,serif;color:#253328}header,footer{padding:1rem 0}nav a,footer a{margin-right:1rem}a{color:#214b42}.button,button{display:inline-block;padding:.4rem .9rem;background:#214b42;color:white}label{display:block;margin:.8rem 0}section{padding:1rem 0}</style></head><body><header><a href=\"/\">Larkspur Letterpress</a><nav aria-label=\"Main\"><a href=\"/wedding-invitations\">Wedding invitations</a> <a href=\"/workshops\">Workshops</a> <a href=\"/contact\">Contact</a> <a class=\"button\" href=\"/workshops\">Book a workshop</a></nav></header><main><h1>Beginner letterpress workshops</h1><p>Pick your type, set a line and print a small edition to take home. Come on your own or bring a friend. No printing experience or equipment is required.</p><section><h2>Saturday introduction to letterpress</h2><p>$85 per person. Paper and ink included. 10 a.m. to 1 p.m.</p><ul><li>February 13, 2027 · 4 open seats</li><li>February 20, 2027 · 6 open seats</li></ul><a class=\"button\" href=\"/workshops/register\">Reserve an individual seat</a></section></main><footer><p>Larkspur Letterpress · 18 Alder Lane, Providence, Rhode Island</p><a href=\"/suite-planner\">Wedding suite planner</a> <a href=\"/contact\">Studio desk</a></footer></body></html>"
+  },
+  {
+    "url": "https://www.larkspurpress.example/contact",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html; charset=utf-8"
+    },
+    "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Studio Desk | Larkspur Letterpress</title><meta name=\"description\" content=\"Contact the studio desk for order pickup, wholesale stockists and press visits.\"><link rel=\"canonical\" href=\"https://www.larkspurpress.example/contact\"><style>body{margin:0 auto;max-width:60rem;font:18px/1.6 Georgia,serif;color:#253328}header,footer{padding:1rem 0}nav a,footer a{margin-right:1rem}a{color:#214b42}.button,button{display:inline-block;padding:.4rem .9rem;background:#214b42;color:white}label{display:block;margin:.8rem 0}section{padding:1rem 0}</style></head><body><header><a href=\"/\">Larkspur Letterpress</a><nav aria-label=\"Main\"><a href=\"/wedding-invitations\">Wedding invitations</a> <a href=\"/workshops\">Workshops</a> <a href=\"/contact\">Contact</a> <a class=\"button\" href=\"/workshops\">Book a workshop</a></nav></header><main><h1>Studio desk</h1><p>This desk handles pickup changes, stockist accounts and press visits.</p><form method=\"post\" action=\"/forms/desk\"><label>Email <input type=\"email\" name=\"email\" required></label><label>Reason for writing <select name=\"reason\" required><option value=\"\">Choose a reason</option><option>Order pickup</option><option>Wholesale account</option><option>Press visit</option></select></label><label>Message <textarea name=\"message\" required></textarea></label><button type=\"submit\">Send to the studio desk</button></form></main><footer><p>Larkspur Letterpress · 18 Alder Lane, Providence, Rhode Island</p><a href=\"/suite-planner\">Wedding suite planner</a> <a href=\"/contact\">Studio desk</a></footer></body></html>"
+  },
+  {
+    "url": "https://www.larkspurpress.example/suite-planner",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html; charset=utf-8"
+    },
+    "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Your Wedding Suite | Larkspur Letterpress</title><meta name=\"description\" content=\"Request a custom wedding stationery estimate from Larkspur. Share your mailing date and quantity for a project-specific reply.\"><link rel=\"canonical\" href=\"https://www.larkspurpress.example/suite-planner\"><style>body{margin:0 auto;max-width:60rem;font:18px/1.6 Georgia,serif;color:#253328}header,footer{padding:1rem 0}nav a,footer a{margin-right:1rem}a{color:#214b42}.button,button{display:inline-block;padding:.4rem .9rem;background:#214b42;color:white}label{display:block;margin:.8rem 0}section{padding:1rem 0}</style></head><body><header><a href=\"/\">Larkspur Letterpress</a><nav aria-label=\"Main\"><a href=\"/wedding-invitations\">Wedding invitations</a> <a href=\"/workshops\">Workshops</a> <a href=\"/contact\">Contact</a> <a class=\"button\" href=\"/workshops\">Book a workshop</a></nav></header><main><h1>Tell us about your wedding suite</h1><p>We use your mailing date and quantity to check our press schedule and put together an estimate. Expect an email within two studio days.</p><form method=\"post\" action=\"/forms/wedding-estimate\"><label>Your email <input type=\"email\" name=\"email\" required></label><label>Mailing date <input type=\"date\" name=\"mail_by\" required></label><label>Number of invitations <input type=\"number\" min=\"1\" name=\"quantity\" required></label><label>What else would you like printed? <textarea name=\"details\"></textarea></label><button type=\"submit\">Request my wedding estimate</button></form></main><footer><p>Larkspur Letterpress · 18 Alder Lane, Providence, Rhode Island</p><a href=\"/suite-planner\">Wedding suite planner</a> <a href=\"/contact\">Studio desk</a></footer></body></html>"
+  },
+  {
+    "url": "https://www.larkspurpress.example/workshops/register",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html; charset=utf-8"
+    },
+    "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Workshop Reservations | Larkspur Letterpress</title><meta name=\"description\" content=\"Reserve an individual place in a public beginner letterpress class. Payment is collected when you arrive.\"><link rel=\"canonical\" href=\"https://www.larkspurpress.example/workshops/register\"><style>body{margin:0 auto;max-width:60rem;font:18px/1.6 Georgia,serif;color:#253328}header,footer{padding:1rem 0}nav a,footer a{margin-right:1rem}a{color:#214b42}.button,button{display:inline-block;padding:.4rem .9rem;background:#214b42;color:white}label{display:block;margin:.8rem 0}section{padding:1rem 0}</style></head><body><header><a href=\"/\">Larkspur Letterpress</a><nav aria-label=\"Main\"><a href=\"/wedding-invitations\">Wedding invitations</a> <a href=\"/workshops\">Workshops</a> <a href=\"/contact\">Contact</a> <a class=\"button\" href=\"/workshops\">Book a workshop</a></nav></header><main><h1>Reserve your beginner workshop seat</h1><p>Reserve one seat for $85 and pay at the studio on the day of class. We’ll email your reservation details.</p><form method=\"post\" action=\"/forms/workshop-reservation\"><label>Saturday date <select name=\"workshop_date\" required><option value=\"\">Pick a date</option><option value=\"2027-02-13\">February 13, 2027</option><option value=\"2027-02-20\">February 20, 2027</option></select></label><label>Name <input name=\"full_name\" required></label><label>Email <input name=\"email\" type=\"email\" required></label><fieldset><legend>Company billing</legend><label>Organization name <input name=\"company\" required></label><label>Purchase order number <input name=\"purchase_order\" required></label></fieldset><button type=\"submit\">Reserve my seat</button></form></main><footer><p>Larkspur Letterpress · 18 Alder Lane, Providence, Rhode Island</p><a href=\"/suite-planner\">Wedding suite planner</a> <a href=\"/contact\">Studio desk</a></footer></body></html>"
+  },
+  {
+    "url": "https://www.larkspurpress.example/robots.txt",
+    "status": 200,
+    "headers": {
+      "content-type": "text/plain; charset=utf-8"
+    },
+    "html": "User-agent: *\nAllow: /\nSitemap: https://www.larkspurpress.example/sitemap.xml\n"
+  },
+  {
+    "url": "https://www.larkspurpress.example/sitemap.xml",
+    "status": 200,
+    "headers": {
+      "content-type": "application/xml; charset=utf-8"
+    },
+    "html": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>https://www.larkspurpress.example/</loc></url><url><loc>https://www.larkspurpress.example/wedding-invitations</loc></url><url><loc>https://www.larkspurpress.example/workshops</loc></url><url><loc>https://www.larkspurpress.example/contact</loc></url><url><loc>https://www.larkspurpress.example/suite-planner</loc></url><url><loc>https://www.larkspurpress.example/workshops/register</loc></url></urlset>"
+  }
+]

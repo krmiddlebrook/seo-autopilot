@@ -1,6 +1,6 @@
 # Help more customers find your website
 
-**What should I write so customers find me?**
+**What should I do first to get more of what I want from my website?**
 
 ## Find your first SEO fix with one prompt
 
@@ -8,12 +8,10 @@ Open Claude Code or Codex on your computer and paste this into a new chat. All y
 
 ```text
 Set up SEO Autopilot for my website from https://github.com/krmiddlebrook/seo-autopilot
-Ask for my website address if you don't have it. Follow “First site setup” in the README.
-Install it and start with a page where customers book, buy, or sign up. Show me one
-SEO fix that could help more customers find that page. Tell me what you'd change and why.
-Use my existing sign-in if you need a model. Keep paid SEO services off.
-Let me review any edit before it goes live.
-Give me the local report and the command to run the check again.
+Follow “First site setup” in the README. Ask for my website and the one outcome I care about
+most. Trace how a visitor gets there, show me the first thing worth doing and open the page
+where I can start. Tell me what you saw and how I can check whether the change helped.
+Keep paid services off and let me review any edit before it goes live.
 ```
 
 SEO Autopilot is a free, open-source SEO content audit tool for people who run a business and write its website. It checks pages you already have and suggests specific edits for you to review. With PostHog connected, you can see which pages brought in inquiries from organic search.
@@ -63,39 +61,45 @@ Then run commands as `uv run autopilot ...` (or activate `.venv`).
 
 ### First site setup
 
-1. Clone this repository or reuse a local copy. Install uv if needed, then run `uv sync --locked --no-dev` in the checkout. Create a separate local folder for the website so its settings and reports stay private.
-2. From the site folder, run `uv run --no-sync --project <checkout> autopilot init --url <website-url>`. Use the checkout's absolute path and the site's full URL. Reuse an existing config for this site if there is one. Run the remaining commands from the same folder with the same `uv run --no-sync --project <checkout> autopilot` prefix.
-3. For this first run, set `AUTOPILOT_SEARCH_PROVIDER=none` and `AUTOPILOT_METRICS_PROVIDER=none` in the command environment. Run `crawl`, then `health`. Save the output of `health --last` as `seo-health.txt` in the site folder. A partial check still has a report. Tell the owner which pages you could reach.
-4. For a suggested edit, use the owner's signed-in CLI. In `autopilot.toml`, set `[llm]` to `provider = "agent"` and `agents = ["claude"]` or `["codex"]` to match. Run `audits run --url <crawled-page-url>` on a page where a customer can book, buy, or get in touch. Share one finding, the proposed change, and the report in `output/audits/`. If the CLI is missing or signed out, share the health report now and explain how to enable the page audit. Keep publishing off for this first run.
+Install with `uv sync --locked --no-dev` in the checkout. Use a separate local folder for each business. From that folder, open Autopilot. Replace `<checkout>` with the absolute path to your copy.
+
+```bash
+uv run --no-sync --project <checkout> autopilot
+```
+
+Enter the website and pick what matters most to the business. Autopilot shows a page to open, what it observed, why that action comes first, and how to check the result. You can change the primary goal or rank supporting outcomes on that screen. Open Autopilot in the same folder to resume. The first action works without Search Console, a model or a paid search provider.
+
+**Using Codex, Claude Code, or another filesystem assistant**
+
+1. Run `autopilot start --url <website>` from the site folder, using the same project prefix as above. The command prints observed choices. Ask the owner which outcome matters most, in their own words. Reuse a saved choice on return.
+2. Run `autopilot start --show --goal "<outcome>"`. Read the printed `BRIEF.md`, `priorities.json`, and `evidence.json`. Trace the visitor's path, compare other routes and inspect what each form requires. Weigh observed barriers against the recorded audits and performance data. Review and edit the printed `first-action.json` using ordinary file tools.
+3. Run `autopilot start --show` to present the draft offline. Give the owner the page and first action directly. `--support "<outcome>"` can be repeated in priority order, and `--clear-support` clears the list. Running `start` without `--show` checks the live site again. Changes to the evidence or priorities select a separate draft and preserve earlier edits.
 
 ## Quick start
 
 ```bash
-uv run autopilot init --url https://yoursite.com --name "Your Business"
+uv run autopilot start --url https://yoursite.com
 ```
+
+When you are ready to plan and write articles, run `uv run autopilot onboard --review` to review the source pages for Brand DNA and fill the topic queue. `uv run autopilot run` writes the next article and holds it for review by default. `uv run autopilot serve` opens the article review dashboard. You can also use `uv run autopilot health` for a full technical site check.
+
+Try the writing pipeline with no model, search engine or keys using `uv run autopilot --fake run --keyword "your topic" --dry-run`. It still needs to reach your site to crawl it.
+
+### Review Brand DNA sources
+
+Ask your agent: **“Show me which pages you'll use to describe my business. We still offer the spring clinic. The winter clinic is retired. Show me the final list before you generate Brand DNA.”** You can answer using the name of an offering. Your agent can match it to a page title, URL, and excerpt.
+
+Each of these commands finishes in one turn, so you can come back to the review later. Run them from the same site folder.
 
 ```bash
-cp -n .env.example .env      # init writes the template next to autopilot.toml
+uv run autopilot onboard --preview --json
+uv run autopilot onboard --preview --exclude 'https://yoursite.com/clinics/winter' --json
+# Once the owner approves, run the approval command printed in the latest preview.
 ```
 
-```bash
-uv run autopilot doctor      # checks the site, model, search, publish target
-uv run autopilot health      # status codes, canonicals, noindex, orphans, server HTML
-```
+Use the URL from the preview. Repeat `--exclude` for several pages or use `--restore URL` to bring one back. Each edit saves the site's choices and returns the updated list, including replacements. After the owner approves, use the `review_id` from that list. If the source material changes first, the command asks for a fresh preview. Previewing requires no model credentials. Health checks still inspect excluded pages.
 
-```bash
-uv run autopilot onboard     # crawl, build Brand DNA, fill the topic queue
-```
-
-```bash
-uv run autopilot run         # write the next article; held for review by default
-```
-
-```bash
-uv run autopilot serve       # review dashboard at http://127.0.0.1:8787
-```
-
-Try the whole pipeline with no model, search engine or keys: `uv run autopilot --fake run --keyword "your topic" --dry-run`. It still needs to reach your site to crawl it.
+In a terminal, `onboard` opens the founder experience. Use `onboard --review` to review pages for Brand DNA. Enter a number to exclude or restore a page, then `done` to generate. Scripts keep their existing noninteractive `onboard` behavior. Use `--unattended` to generate without a prompt in a terminal.
 
 ## Configuration
 

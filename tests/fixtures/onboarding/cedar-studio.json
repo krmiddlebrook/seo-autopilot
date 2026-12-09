@@ -1,0 +1,63 @@
+{
+  "site": "https://cedarstudio.example",
+  "responses": {
+    "/": {
+      "status": 200,
+      "type": "text/html",
+      "body": "<html><head><title>Cedar Studio</title><link rel=\"canonical\" href=\"https://cedarstudio.example/\"><meta name=\"description\" content=\"We design container gardens for small homes and make handmade planters for shops\"></head><body><nav><a href=\"/\">Cedar Studio</a> <a href=\"/consultations\">Garden consultations</a> <a href=\"/bespoke\">Bespoke planters</a></nav><main><h1>Room to grow</h1><p>We design container gardens for small homes and make handmade planters for shops. Our outdoor design studio offers one-to-one garden consultations and quotes for bespoke commercial work. Choose a garden consultation if you would like help planting your own container garden. Businesses can request a quote for our hand-built planters.</p><a href=\"/consultations\">Book a garden consultation</a> <a href=\"/bespoke\">Explore bespoke planters</a></main></body></html>"
+    },
+    "/consultations": {
+      "status": 200,
+      "type": "text/html",
+      "body": "<html><head><title>Plan your container garden</title><link rel=\"canonical\" href=\"https://cedarstudio.example/consultations\"><meta name=\"description\" content=\"Book a garden consultation for a personal planting plan, advice on containers and specific suggestions for your balcony or patio\"></head><body><nav><a href=\"/\">Cedar Studio</a> <a href=\"/consultations\">Garden consultations</a> <a href=\"/bespoke\">Bespoke planters</a></nav><main><h1>Make room for green</h1><p>Book a garden consultation for a personal planting plan, advice on containers and specific suggestions for your balcony or patio. Our landscape designers visit local homes, measure your space and leave you with a written plan. Use our calendar to pick an appointment.</p><a href=\"/booking-calendar\">Book a consultation</a></main></body></html>"
+    },
+    "/bespoke": {
+      "status": 200,
+      "type": "text/html",
+      "body": "<html><head><title>Custom planters for shops and cafes</title><link rel=\"canonical\" href=\"https://cedarstudio.example/bespoke\"><meta name=\"description\" content=\"We build planters to order for shops and cafes\"></head><body><nav><a href=\"/\">Cedar Studio</a> <a href=\"/consultations\">Garden consultations</a> <a href=\"/bespoke\">Bespoke planters</a></nav><main><h1>Bespoke planters</h1><p>We build planters to order for shops and cafes. Share the dimensions and tell us how many you need. We will discuss materials, give you a quote and agree the delivery terms. Please use the quote request form to get in touch.</p><a href=\"/quote\">Request a quote</a></main></body></html>"
+    },
+    "/quote": {
+      "status": 200,
+      "type": "text/html",
+      "body": "<html><head><title>Get a custom planter quote</title><link rel=\"canonical\" href=\"https://cedarstudio.example/quote\"><meta name=\"description\" content=\"Tell us about your project and we will send an estimate\"></head><body><nav><a href=\"/\">Cedar Studio</a> <a href=\"/consultations\">Garden consultations</a> <a href=\"/bespoke\">Bespoke planters</a></nav><main><h1>Request a quote</h1><p>Tell us about your project and we will send an estimate. Please include your approximate dimensions, expected quantities and target delivery date.</p><form method=\"post\" action=\"/requests\"><label>Your work email<input name=\"email\" type=\"email\" required></label><label>Project details<textarea name=\"details\"></textarea></label><button>Request my quote</button></form></main></body></html>"
+    },
+    "/archive/dried-flowers": {
+      "status": 200,
+      "type": "text/html",
+      "body": "<html><head><title>Dried flower workshop archive</title><link rel=\"canonical\" href=\"https://cedarstudio.example/archive/dried-flowers\"><meta name=\"description\" content=\"This workshop took place in 2022\"></head><body><nav><a href=\"/\">Cedar Studio</a> <a href=\"/consultations\">Garden consultations</a> <a href=\"/bespoke\">Bespoke planters</a></nav><main><h1>Winter dried flower workshop</h1><p>This workshop took place in 2022. Registration is closed and the studio no longer offers dried flower workshops.</p></main></body></html>"
+    },
+    "/robots.txt": {
+      "status": 200,
+      "type": "text/plain",
+      "body": "User-agent: *\nAllow: /\nSitemap: https://cedarstudio.example/sitemap.xml"
+    },
+    "/sitemap.xml": {
+      "status": 200,
+      "type": "application/xml",
+      "body": "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>https://cedarstudio.example/</loc></url><url><loc>https://cedarstudio.example/consultations</loc></url><url><loc>https://cedarstudio.example/bespoke</loc></url><url><loc>https://cedarstudio.example/quote</loc></url><url><loc>https://cedarstudio.example/archive/dried-flowers</loc></url></urlset>"
+    },
+    "/booking-calendar": {
+      "status": 404,
+      "type": "text/html",
+      "body": "<html><h1>Page not found</h1></html>"
+    }
+  },
+  "rows": [
+    {
+      "page": "https://cedarstudio.example/consultations",
+      "query": "small garden consultation",
+      "clicks": 4,
+      "impressions": 340,
+      "ctr": 0.011764705882352941,
+      "position": 4.0
+    },
+    {
+      "page": "https://cedarstudio.example/bespoke",
+      "query": "bespoke planters for cafes",
+      "clicks": 14,
+      "impressions": 90,
+      "ctr": 0.15555555555555556,
+      "position": 2.0
+    }
+  ]
+}
