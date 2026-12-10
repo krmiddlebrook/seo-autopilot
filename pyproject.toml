@@ -1,6 +1,6 @@
 [project]
 name = "seo-autopilot"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local, near-free SEO autopilot: plan, research, write, score, illustrate and publish one post a day."
 readme = "README.md"
 license = "MIT"

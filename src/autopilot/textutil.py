@@ -94,3 +94,8 @@ def clamp_text(text: str, max_len: int) -> str:
         return text
     cut = text[: max_len - 1].rsplit(" ", 1)[0].rstrip(",.;:-")
     return cut + "…"
+
+
+def visible_text(text: str) -> str:
+    return " ".join(unicodedata.normalize("NFKC", text).casefold().translate(
+        str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"'})).split())

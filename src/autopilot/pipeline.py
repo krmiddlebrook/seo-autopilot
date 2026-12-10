@@ -489,10 +489,18 @@ def publish_article(cfg: Config, db: DB, client: httpx.Client, article_id: int, 
     status = status or cfg.publish.status
     res = publisher.publish(article, status)
     live = res.status in ("publish", "published")
-    db.update_article(
-        article_id, status="published", remote_id=res.remote_id, remote_url=res.url or article["remote_url"],
-        publish_status=res.status, published_at=now(), image_url=res.image_url or article["image_url"],
-    )
+    from . import outcome_releases
+    url = res.url or article["remote_url"]
+    submitted = now()
+    with db.transaction():
+        db.update_article(
+            article_id, status="published", remote_id=res.remote_id, remote_url=url,
+            publish_status=res.status, published_at=submitted, image_url=res.image_url or article["image_url"],
+        )
+        if live and not res.git_error and not res.slug_conflict:
+            outcome_releases.record(db, cfg.site.url, "article", article, url, submitted)
+    if live and url and not res.git_error and not res.slug_conflict:
+        outcome_releases.verify_releases(cfg, db, client, only_url=url)
     note = " (already existed, not duplicated)" if res.duplicate else ""
     log(f"Published #{article_id} to {cfg.publish.target} as {res.status}: {res.url}{note}")
     if res.git_error:
@@ -540,7 +548,11 @@ def refresh_page(cfg: Config, db: DB, client: httpx.Client, llm: LLM, topic: dic
 def apply_page_refresh(cfg: Config, db: DB, client: httpx.Client, refresh_id: int, log: Log = print) -> PublishResult:
     """Write a reviewed refresh to the site and tell IndexNow the page changed."""
     res = apply_refresh(cfg, db, make_publisher(cfg, client), refresh_id, log)
-    ping_indexnow(cfg, db, client, [res.url or db.refresh(refresh_id)["target_url"]], log)
+    from . import outcome_releases
+    url = res.url or db.refresh(refresh_id)["target_url"]
+    if res.status in {"publish", "published"} and not res.git_error:
+        outcome_releases.verify_releases(cfg, db, client, only_url=url)
+    ping_indexnow(cfg, db, client, [url], log)
     return res
 
 

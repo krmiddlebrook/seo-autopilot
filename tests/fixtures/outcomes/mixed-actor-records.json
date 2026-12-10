@@ -1,0 +1,42 @@
+{
+  "site": "https://club.example",
+  "source": "synthetic mixed actor and bounded revision replay",
+  "coverage_start": "2026-11-10T00:00:00Z",
+  "coverage_end": "2026-11-20T00:00:00Z",
+  "complete": true,
+  "exposure_events": [
+    "$pageview"
+  ],
+  "outcome_events": [
+    "inquiry"
+  ],
+  "events": [
+    {"id": "m1", "actor": "test", "at": "2026-11-10T01:05:00Z", "name": "$pageview", "url": "/guide"},
+    {"id": "m2", "actor": "test", "at": "2026-11-10T01:10:00Z", "name": "inquiry"},
+    {"id": "m3", "actor": "test", "at": "2026-11-12T04:15:00Z", "name": "source_marker", "tags": ["test"]},
+    {"id": "m4", "actor": "qa", "at": "2026-11-10T01:05:00Z", "name": "$pageview", "url": "/guide"},
+    {"id": "m5", "actor": "qa", "at": "2026-11-10T01:10:00Z", "name": "inquiry"},
+    {"id": "m6", "actor": "qa", "at": "2026-11-12T04:15:00Z", "name": "source_marker", "tags": ["qa"]},
+    {"id": "m7", "actor": "bot", "at": "2026-11-10T01:05:00Z", "name": "$pageview", "url": "/guide"},
+    {"id": "m8", "actor": "bot", "at": "2026-11-10T01:10:00Z", "name": "inquiry"},
+    {"id": "m9", "actor": "bot", "at": "2026-11-12T04:15:00Z", "name": "source_marker", "tags": ["bot"]},
+    {"id": "m10", "actor": "internal", "at": "2026-11-10T01:05:00Z", "name": "$pageview", "url": "/guide"},
+    {"id": "m11", "actor": "internal", "at": "2026-11-10T01:10:00Z", "name": "inquiry"},
+    {"id": "m12", "actor": "internal", "at": "2026-11-12T04:15:00Z", "name": "source_marker", "tags": ["internal"]},
+    {"id": "m13", "actor": "synthetic", "at": "2026-11-10T01:05:00Z", "name": "$pageview", "url": "/guide"},
+    {"id": "m14", "actor": "synthetic", "at": "2026-11-10T01:10:00Z", "name": "inquiry"},
+    {"id": "m15", "actor": "synthetic", "at": "2026-11-12T04:15:00Z", "name": "source_marker", "tags": ["synthetic"]},
+    {"id": "m16", "actor": "analytics-test", "at": "2026-11-10T01:05:00Z", "name": "$pageview", "url": "/guide"},
+    {"id": "m17", "actor": "analytics-test", "at": "2026-11-10T01:10:00Z", "name": "inquiry"},
+    {"id": "m18", "actor": "analytics-test", "at": "2026-11-12T04:15:00Z", "name": "source_marker", "tags": ["analytics_test"]},
+    {"id": "m19", "actor": "consent-withdrawn", "at": "2026-11-10T01:05:00Z", "name": "$pageview", "url": "/guide"},
+    {"id": "m20", "actor": "consent-withdrawn", "at": "2026-11-10T01:10:00Z", "name": "inquiry"},
+    {"id": "m21", "actor": "consent-withdrawn", "at": "2026-11-12T04:15:00Z", "name": "source_marker", "consent": false},
+    {"id": "m22", "actor": "control-a", "at": "2026-11-10T02:00:00Z", "name": "$pageview", "url": "/guide"},
+    {"id": "m23", "actor": "control-a", "at": "2026-11-10T03:00:00Z", "name": "inquiry"},
+    {"id": "m24", "actor": "control-b", "at": "2026-11-11T11:59:59Z", "name": "$pageview", "url": "/guide"},
+    {"id": "m25", "actor": "control-b", "at": "2026-11-11T12:05:00Z", "name": "inquiry"},
+    {"id": "m26", "actor": "at-exclusive-end", "at": "2026-11-11T12:00:00Z", "name": "$pageview", "url": "/guide"},
+    {"id": "m27", "actor": "at-exclusive-end", "at": "2026-11-11T12:05:00Z", "name": "inquiry"}
+  ]
+}

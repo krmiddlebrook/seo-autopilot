@@ -751,6 +751,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(fn=cmd_start)
     sub = p.add_subparsers(dest="cmd")
 
+    from .outcome_report import add_parser as add_outcomes_parser
+    add_outcomes_parser(sub)
+
     s = sub.add_parser("start", help="choose your business goal and get one first action (default)")
     s.add_argument("--url", help="business website for a new site folder")
     s.add_argument("--goal", help="set the primary business outcome")

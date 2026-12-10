@@ -406,7 +406,12 @@ def apply_refresh(cfg: Config, db: DB, publisher: Any, refresh_id: int, log: Log
     except Exception as exc:
         db.update_refresh(refresh_id, status="failed", error=str(exc)[:500])
         raise
-    db.update_refresh(refresh_id, status="applied", applied_at=now(), error=res.git_error or "")
+    from . import outcome_releases
+    submitted = now()
+    with db.transaction():
+        db.update_refresh(refresh_id, status="applied", applied_at=submitted, error=res.git_error or "")
+        if res.status in {"publish", "published"} and not res.git_error:
+            outcome_releases.record(db, cfg.site.url, "refresh", row, res.url or row["target_url"], submitted)
     db.map_set(row["keyword"], row["target_url"], "refresh")
     log(f"Refresh #{refresh_id} applied to {res.url or row['target_url']}")
     if res.git_error:

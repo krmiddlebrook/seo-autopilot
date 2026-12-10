@@ -1,0 +1,102 @@
+{
+  "site": "https://club.example",
+  "source": "isolated acceptance replay",
+  "coverage_start": "2026-11-10T00:00:00Z",
+  "coverage_end": "2026-11-20T00:00:00Z",
+  "complete": true,
+  "exposure_events": [
+    "$pageview"
+  ],
+  "outcome_events": [
+    "inquiry"
+  ],
+  "events": [
+    {
+      "id": "s1",
+      "actor": "one",
+      "at": "2026-11-10T01:10:00Z",
+      "name": "$pageview",
+      "url": "/guide"
+    },
+    {
+      "id": "s2",
+      "actor": "one",
+      "at": "2026-11-10T01:11:00Z",
+      "name": "inquiry",
+      "url": null
+    },
+    {
+      "id": "s2",
+      "actor": "one",
+      "at": "2026-11-10T01:11:00Z",
+      "name": "inquiry",
+      "url": null
+    },
+    {
+      "id": "s3",
+      "actor": "two",
+      "at": "2026-11-10T02:01:00Z",
+      "name": "inquiry",
+      "url": null
+    },
+    {
+      "id": "s4",
+      "actor": "two",
+      "at": "2026-11-10T02:02:00Z",
+      "name": "$pageview",
+      "url": "/guide"
+    },
+    {
+      "id": "s5",
+      "actor": "three",
+      "at": "2026-11-11T00:00:00Z",
+      "name": "$pageview",
+      "url": "/guide"
+    },
+    {
+      "id": "s6",
+      "actor": "three",
+      "at": "2026-11-11T03:00:00Z",
+      "name": "$pageview",
+      "url": "/fees"
+    },
+    {
+      "id": "s7",
+      "actor": "three",
+      "at": "2026-11-15T00:00:00Z",
+      "name": "inquiry",
+      "url": null
+    },
+    {
+      "id": "s8",
+      "actor": "qa",
+      "at": "2026-11-10T01:11:00Z",
+      "name": "$pageview",
+      "url": "/fees",
+      "tags": [
+        "qa"
+      ]
+    },
+    {
+      "id": "s9",
+      "actor": "qa",
+      "at": "2026-11-10T01:12:00Z",
+      "name": "inquiry",
+      "url": null
+    },
+    {
+      "id": "s10",
+      "actor": "four",
+      "at": "2026-11-11T03:00:00Z",
+      "name": "$pageview",
+      "url": "/guide"
+    },
+    {
+      "id": "s11",
+      "actor": "four",
+      "at": "2026-11-12T03:00:00Z",
+      "name": "inquiry",
+      "url": null
+    }
+  ]
+}

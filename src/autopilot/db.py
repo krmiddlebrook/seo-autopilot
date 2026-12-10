@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
@@ -53,6 +54,12 @@ CREATE TABLE IF NOT EXISTS refreshes (
     status TEXT,  -- pending_review | applied | rejected | failed
     created_at TEXT, applied_at TEXT, error TEXT
 );
+CREATE TABLE IF NOT EXISTS outcome_releases (
+    seq INTEGER PRIMARY KEY, site TEXT NOT NULL, item TEXT NOT NULL, url TEXT NOT NULL,
+    revision TEXT NOT NULL, submitted TEXT NOT NULL, expected TEXT NOT NULL,
+    state TEXT DEFAULT 'unverified', checked_at TEXT, intervals TEXT DEFAULT '[]',
+    UNIQUE(site, item, url, revision)
+);
 CREATE TABLE IF NOT EXISTS keyword_map (
     query TEXT PRIMARY KEY,  -- each query has exactly one page
     url TEXT NOT NULL,
@@ -101,6 +108,7 @@ def now() -> str:
 
 class DB:
     def __init__(self, path: Path | str):
+        self._in_transaction = False
         self.path = str(path)
         self.conn = sqlite3.connect(self.path)
         self.conn.row_factory = sqlite3.Row
@@ -108,7 +116,25 @@ class DB:
         cols = {r["name"] for r in self.conn.execute("PRAGMA table_info(articles)")}
         if "unique_value" not in cols:  # databases created before the unique-value check
             self.conn.execute("ALTER TABLE articles ADD COLUMN unique_value TEXT")
+            self._commit()
+
+    def _commit(self) -> None:
+        if not self._in_transaction:
             self.conn.commit()
+
+    @contextmanager
+    def transaction(self):
+        """Commit related DB method calls together, serializing competing writers before reading."""
+        self.conn.execute("BEGIN IMMEDIATE")
+        self._in_transaction = True
+        try:
+            yield
+            self.conn.commit()
+        except BaseException:
+            self.conn.rollback()
+            raise
+        finally:
+            self._in_transaction = False
 
     def close(self) -> None:
         self.conn.close()
@@ -124,7 +150,7 @@ class DB:
             "ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at",
             (key, json.dumps(value), now()),
         )
-        self.conn.commit()
+        self._commit()
 
     # -- pages -----------------------------------------------------------
     def upsert_page(self, page: dict[str, Any]) -> None:
@@ -137,11 +163,11 @@ class DB:
                 page.get("text", ""), page.get("kind", "page"), page.get("lastmod", ""), now(),
             ),
         )
-        self.conn.commit()
+        self._commit()
 
     def delete_page(self, url: str) -> None:
         self.conn.execute("DELETE FROM pages WHERE url=?", (url,))
-        self.conn.commit()
+        self._commit()
 
     def pages(self) -> list[dict[str, Any]]:
         return [dict(r) for r in self.conn.execute("SELECT * FROM pages ORDER BY url")]
@@ -158,7 +184,7 @@ class DB:
             f"ON CONFLICT(keyword) DO UPDATE SET {updates} WHERE topics.status='queued'",
             vals,
         )
-        self.conn.commit()
+        self._commit()
         return cur.rowcount > 0
 
     def topics(self, status: str | None = "queued", limit: int = 100) -> list[dict[str, Any]]:
@@ -176,7 +202,7 @@ class DB:
 
     def set_topic_status(self, topic_id: int, status: str) -> None:
         self.conn.execute("UPDATE topics SET status=? WHERE id=?", (status, topic_id))
-        self.conn.commit()
+        self._commit()
 
     # -- articles --------------------------------------------------------
     def insert_article(self, article: dict[str, Any]) -> int:
@@ -186,7 +212,7 @@ class DB:
             f"INSERT INTO articles({','.join(cols)}) VALUES({','.join('?' * len(cols))})",
             [article[c] for c in cols],
         )
-        self.conn.commit()
+        self._commit()
         return int(cur.lastrowid)
 
     def update_article(self, article_id: int, **values: Any) -> None:
@@ -194,7 +220,7 @@ class DB:
             return
         sets = ", ".join(f"{k}=?" for k in values)
         self.conn.execute(f"UPDATE articles SET {sets} WHERE id=?", [*values.values(), article_id])
-        self.conn.commit()
+        self._commit()
 
     def article(self, article_id: int) -> dict[str, Any] | None:
         row = self.conn.execute("SELECT * FROM articles WHERE id=?", (article_id,)).fetchone()
@@ -224,13 +250,13 @@ class DB:
             f"INSERT INTO refreshes({','.join(cols)}) VALUES({','.join('?' * len(cols))})",
             [refresh[c] for c in cols],
         )
-        self.conn.commit()
+        self._commit()
         return int(cur.lastrowid)
 
     def update_refresh(self, refresh_id: int, **values: Any) -> None:
         sets = ", ".join(f"{k}=?" for k in values)
         self.conn.execute(f"UPDATE refreshes SET {sets} WHERE id=?", [*values.values(), refresh_id])
-        self.conn.commit()
+        self._commit()
 
     def refresh(self, refresh_id: int) -> dict[str, Any] | None:
         row = self.conn.execute("SELECT * FROM refreshes WHERE id=?", (refresh_id,)).fetchone()
@@ -267,12 +293,12 @@ class DB:
             "ON CONFLICT(query) DO UPDATE SET url=excluded.url, source=excluded.source, updated_at=excluded.updated_at",
             (query, url, source, now()),
         )
-        self.conn.commit()
+        self._commit()
         return True
 
     def map_delete(self, query: str) -> None:
         self.conn.execute("DELETE FROM keyword_map WHERE query=?", (query.strip().lower(),))
-        self.conn.commit()
+        self._commit()
 
     def keyword_map(self) -> list[dict[str, Any]]:
         return [dict(r) for r in self.conn.execute("SELECT * FROM keyword_map ORDER BY url, query")]
@@ -285,7 +311,7 @@ class DB:
             "last_crawl=excluded.last_crawl, checked_at=excluded.checked_at, error=excluded.error",
             (url, verdict, coverage_state, last_crawl, now(), error),
         )
-        self.conn.commit()
+        self._commit()
 
     def inspections(self) -> dict[str, dict[str, Any]]:
         return {r["url"]: dict(r) for r in self.conn.execute("SELECT * FROM url_inspections")}
@@ -296,13 +322,13 @@ class DB:
             "ON CONFLICT(url, date, source) DO UPDATE SET count=excluded.count",
             (url, day, count, source),
         )
-        self.conn.commit()
+        self._commit()
 
     def clear_conversions(self, source: str, since: str) -> None:
         """Drop a source's rows from `since` on, including its channel-tagged rows (`source:channel`)."""
         self.conn.execute("DELETE FROM conversions WHERE (source = ? OR source LIKE ? || ':%') AND date >= ?",
                           (source, source, since))
-        self.conn.commit()
+        self._commit()
 
     def conversions(self, since: str = "") -> list[dict[str, Any]]:
         return [dict(r) for r in self.conn.execute("SELECT * FROM conversions WHERE date >= ? ORDER BY date", (since,))]
@@ -317,7 +343,7 @@ class DB:
             (article_id, page_url, kind, old_fact, new_fact, json.dumps(old_values), json.dumps(new_values), quote,
              now()),
         )
-        self.conn.commit()
+        self._commit()
         return int(cur.lastrowid) if cur.rowcount else None
 
     @staticmethod
@@ -342,7 +368,7 @@ class DB:
         resolved = now() if status in ("fixed", "dismissed") else None
         self.conn.execute("UPDATE fact_issues SET status=?, note=?, resolved_at=? WHERE id=?",
                           (status, note, resolved, issue_id))
-        self.conn.commit()
+        self._commit()
 
     # -- runs ------------------------------------------------------------
     # -- core-page audits ------------------------------------------------
@@ -354,7 +380,7 @@ class DB:
         cols = [c for c in self.AUDIT_COLUMNS if c in row]
         cur = self.conn.execute(f"INSERT INTO page_audits({','.join(cols)}) VALUES({','.join('?' * len(cols))})",
                                 [row[c] for c in cols])
-        self.conn.commit()
+        self._commit()
         return int(cur.lastrowid)
 
     def update_audit(self, audit_id: int, **values: Any) -> None:
@@ -363,7 +389,7 @@ class DB:
             raise ValueError(f"Unknown audit columns: {sorted(bad)}")
         sets = ", ".join(f"{k}=?" for k in values)
         self.conn.execute(f"UPDATE page_audits SET {sets} WHERE id=?", [*values.values(), audit_id])
-        self.conn.commit()
+        self._commit()
 
     def audit(self, audit_id: int) -> dict[str, Any] | None:
         row = self.conn.execute("SELECT * FROM page_audits WHERE id=?", (audit_id,)).fetchone()
@@ -379,7 +405,7 @@ class DB:
 
     def start_run(self) -> int:
         cur = self.conn.execute("INSERT INTO runs(started_at, status, log) VALUES(?, 'running', '')", (now(),))
-        self.conn.commit()
+        self._commit()
         return int(cur.lastrowid)
 
     def finish_run(self, run_id: int, status: str, log: str, article_id: int | None = None) -> None:
@@ -387,4 +413,4 @@ class DB:
             "UPDATE runs SET finished_at=?, status=?, log=?, article_id=? WHERE id=?",
             (now(), status, log, article_id, run_id),
         )
-        self.conn.commit()
+        self._commit()

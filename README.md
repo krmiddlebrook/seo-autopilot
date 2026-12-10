@@ -47,6 +47,10 @@ crawl → Brand DNA → topic queue (GSC striking distance + autocomplete + opti
       → URL Inspection → report: index rate, money-page clicks, conversions vs. a 12-month plan
 ```
 
+## Measure outcomes after publication
+
+Use `autopilot outcomes releases` to check which versions actually appeared on your site. Use `autopilot outcomes report` to count tracked browsers that encountered a release and later completed a business action. Each report links to the evidence and shows whether follow-up is complete. [Run a report or replay the example](docs/outcome-attribution.md)
+
 ## Install
 
 Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
