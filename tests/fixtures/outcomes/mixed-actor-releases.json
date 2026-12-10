@@ -1,0 +1,18 @@
+{
+  "site": "https://club.example",
+  "items": [
+    {
+      "id": "article:1",
+      "url": "https://club.example/guide",
+      "revision": "A",
+      "effective_at": "2026-11-01T00:00:00Z"
+    },
+    {
+      "id": "refresh:2",
+      "url": "https://club.example/guide",
+      "revision": "B",
+      "effective_at": "2026-11-11T00:00:00Z",
+      "end_at": "2026-11-11T12:00:00Z"
+    }
+  ]
+}
